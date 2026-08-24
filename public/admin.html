@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR / Admin Portal - JobBoard กาญจนบุรี</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Prompt', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Admin Authentication Overlay Modal (Password Protection) -->
+    <div id="admin-auth-overlay" class="fixed inset-0 z-50 bg-slate-900/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md p-8 rounded-3xl shadow-2xl text-center space-y-5">
+            <div class="w-16 h-16 bg-slate-900 text-white rounded-2xl flex items-center justify-center text-3xl mx-auto shadow-lg">
+                🔒
+            </div>
+            <div>
+                <h2 class="text-2xl font-bold text-slate-900">เข้าสู่ระบบหลังบ้านเจ้าหน้าที่</h2>
+                <p class="text-xs text-slate-500 mt-1">กรุณากรอกรหัสผ่านเพื่อเข้าใช้งานระบบจัดการ JobBoard กาญจนบุรี</p>
+            </div>
+
+            <form id="admin-login-form" class="space-y-4 text-left">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">รหัสผ่านเจ้าหน้าที่ (Password)</label>
+                    <input type="password" id="admin-password-input" required placeholder="กรอกรหัสผ่าน..." class="w-full p-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-slate-900 text-sm">
+                </div>
+                <div id="admin-login-error" class="hidden text-xs text-red-600 bg-red-50 p-2.5 rounded-lg border border-red-200"></div>
+                <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-3 rounded-xl shadow-md transition text-sm">
+                    เข้าสู่ระบบ (Login)
+                </button>
+            </form>
+
+            <div class="pt-2 border-t border-slate-100">
+                <a href="index.html" class="text-xs text-slate-500 hover:text-slate-800 font-medium">← กลับไปยังหน้าแรกผู้หางาน</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Navigation -->
+    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center font-bold text-xl text-slate-900">
+                    ⚙️
+                </div>
+                <div>
+                    <a href="admin.html" class="text-xl font-bold text-white hover:text-emerald-300 transition">JobBoard กาญจนบุรี Admin</a>
+                    <span class="text-xs bg-emerald-900 text-emerald-300 px-2 py-0.5 rounded-full font-medium ml-2">เจ้าหน้าที่ HR</span>
+                </div>
+            </div>
+
+            <nav class="flex items-center space-x-4">
+                <a href="index.html" class="text-slate-300 hover:text-white font-medium px-3 py-2 rounded-lg text-sm transition bg-slate-800">🌐 ไปยังหน้าเว็บผู้หางาน</a>
+                <button id="btn-admin-logout" class="text-xs text-red-400 hover:text-red-300 font-medium px-3 py-2 rounded-lg border border-red-500/30 bg-red-950/30">ออกจากระบบ</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full space-y-8">
+        
+        <!-- Page Title & Actions -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-900">การจัดการประกาศตำแหน่งงาน (จ.กาญจนบุรี)</h1>
+                <p class="text-slate-500 text-sm">สร้าง แก้ไข ใส่ข้อมูลติดต่อบริษัท และจัดการสถานะประกาศ</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+                <button id="btn-trigger-cron" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2.5 rounded-xl text-sm transition flex items-center gap-2 border border-slate-300">
+                    <span>⏰</span> เช็กงานหมดอายุออโต้
+                </button>
+
+                <button id="btn-open-create-modal" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm shadow-md shadow-emerald-500/20 transition flex items-center gap-2">
+                    <span>➕</span> ลงประกาศตำแหน่งงานใหม่
+                </button>
+            </div>
+        </div>
+
+        <!-- Dashboard Stats Overview -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <span class="text-xs text-slate-400 font-semibold block uppercase">กำลังเปิดรับสมัคร (Active)</span>
+                    <span id="stat-active" class="text-2xl font-bold text-emerald-600">0</span>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">🟢</div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <span class="text-xs text-slate-400 font-semibold block uppercase">ฉบับร่าง (Draft)</span>
+                    <span id="stat-draft" class="text-2xl font-bold text-amber-600">0</span>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">🟡</div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <span class="text-xs text-slate-400 font-semibold block uppercase">ปิดรับสมัครแล้ว (Closed)</span>
+                    <span id="stat-closed" class="text-2xl font-bold text-slate-500">0</span>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center text-xl">🔴</div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <span class="text-xs text-slate-400 font-semibold block uppercase">ยอดเข้าชมรวม (Views)</span>
+                    <span id="stat-views" class="text-2xl font-bold text-blue-600">0</span>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl">👁️</div>
+            </div>
+        </div>
+
+        <!-- Table Management Section -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <h2 class="font-bold text-slate-900 text-lg">รายการประกาศตำแหน่งงาน</h2>
+
+                <div class="flex items-center gap-3">
+                    <span class="text-xs font-semibold uppercase text-slate-400">กรองสถานะ:</span>
+                    <select id="admin-filter-status" class="p-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-emerald-500 bg-slate-50">
+                        <option value="all">ทั้งหมด (All Status)</option>
+                        <option value="active">กำลังเปิดรับ (Active)</option>
+                        <option value="draft">ฉบับร่าง (Draft)</option>
+                        <option value="closed">ปิดรับแล้ว (Closed)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm border-collapse">
+                    <thead class="bg-slate-50 text-slate-500 uppercase text-xs border-b border-slate-100">
+                        <tr>
+                            <th class="py-3.5 px-4 font-semibold">ชื่องาน / บริษัท</th>
+                            <th class="py-3.5 px-4 font-semibold">สถานที่ (อำเภอ)</th>
+                            <th class="py-3.5 px-4 font-semibold">ข้อมูลติดต่อบริษัท</th>
+                            <th class="py-3.5 px-4 font-semibold">สถานะ (Status)</th>
+                            <th class="py-3.5 px-4 font-semibold">หมดเขต (Deadline)</th>
+                            <th class="py-3.5 px-4 font-semibold text-center">เข้าชม</th>
+                            <th class="py-3.5 px-4 font-semibold text-right">จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-jobs-table-body" class="divide-y divide-slate-100 text-slate-700">
+                        <tr>
+                            <td colspan="7" class="text-center py-8 text-slate-400">กำลังดึงข้อมูล...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Form for Create / Edit Job -->
+    <div id="job-form-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+                <h2 id="form-modal-title" class="text-lg font-bold text-slate-900">ลงประกาศตำแหน่งงานใหม่ (จ.กาญจนบุรี)</h2>
+                <button id="btn-close-form-modal" class="text-slate-400 hover:text-slate-600 text-2xl font-bold p-1">✕</button>
+            </div>
+
+            <form id="job-post-form" class="p-6 overflow-y-auto space-y-4 text-sm">
+                <input type="hidden" id="form-job-id" value="">
+
+                <!-- Title & Company -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block font-medium text-slate-700 mb-1">ชื่องาน / ตำแหน่ง *</label>
+                        <input type="text" id="form-title" required placeholder="เช่น ผู้จัดการฝ่ายการตลาด" class="w-full p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block font-medium text-slate-700 mb-1">ชื่อบริษัท / หน่วยงาน *</label>
+                        <input type="text" id="form-company-name" required placeholder="เช่น ริเวอร์แคว รีสอร์ท" class="w-full p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+
+                <!-- Category & Company Logo -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block font-medium text-slate-700 mb-1">หมวดหมู่งาน *</label>
+                        <select id="form-category-id" required class="w-full p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 bg-white">
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-medium text-slate-700 mb-1">URL โลโก้บริษัท (ถ้ามี)</label>
+                        <input type="url" id="form-company-logo" placeholder="https://example.com/logo.png" class="w-full p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+
+                <!-- Job Type & Workplace Type & Location (Kanchanaburi) -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block font-medium text-slate-700 mb-1">รูปแบบการทำงาน *</label>
+                        <select id="form-job-type" required class="w-full p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 bg-white">
+                            <option value="full_time">เต็มเวลา (Full-time)</option>
+                            <option value="part_time">พาร์ตไทม์ (Part-time)</option>
+                            <option value="contract">สัญญาจ้าง (Contract)</option>
+                            <option value="internship">ฝึกงาน (Internship)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-medium text-slate-700 mb-1">สถานที่เข้าทำงาน *</label>
+                        <select id="form-workplace-type" required class="w-full p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 bg-white">
+                            <option value="on_site">เข้าทำงาน ณ สถานที่ (On-site)</option>
+                            <option value="hybrid">ผสมผสาน (Hybrid)</option>
+                            <option value="remote">ทำงานจากบ้าน (Remote)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-medium text-slate-700 mb-1">สถานที่/อำเภอ (จ.กาญจนบุรี) *</label>
+                        <input type="text" id="form-location" required placeholder="เช่น อ.เมืองกาญจนบุรี จ.กาญจนบุรี" class="w-full p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+
+                <!-- Company Contact Details Form Section (ส่วนที่ผู้ใช้ต้องการให้ใส่ข้อมูลติดต่อบริษัท) -->
+                <div class="p-4 bg-emerald-50/60 rounded-xl border border-emerald-200 space-y-3">
+                    <label class="block font-bold text-emerald-900 text-sm flex items-center gap-2">
+                        <span>📞</span> ข้อมูลติดต่อบริษัทสำหรับผู้สมัครงาน
+                    </label>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <span class="text-xs text-slate-600 block mb-1">ชื่อผู้ติดต่อ / HR</span>
+                            <input type="text" id="form-contact-name" placeholder="เช่น คุณสมชาย (ฝ่าย HR)" class="w-full p-2.5 border border-slate-200 rounded-xl bg-white focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-600 block mb-1">เบอร์โทรศัพท์ติดต่อ *</span>
+                            <input type="text" id="form-contact-phone" placeholder="เช่น 081-234-5678" class="w-full p-2.5 border border-slate-200 rounded-xl bg-white focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-600 block mb-1">อีเมลส่ง Resume</span>
+                            <input type="email" id="form-contact-email" placeholder="hr@company.com" class="w-full p-2.5 border border-slate-200 rounded-xl bg-white focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-600 block mb-1">Line ID / ติดต่อออนไลน์</span>
+                            <input type="text" id="form-contact-line" placeholder="@company_hr" class="w-full p-2.5 border border-slate-200 rounded-xl bg-white focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <span class="text-xs text-slate-600 block mb-1">รายละเอียด/วิธีการสมัครงานเพิ่มเติม</span>
+                        <textarea id="form-how-to-apply" rows="2" placeholder="เช่น ส่ง Resume ทางอีเมล หรือโทรนัดยื่นใบสมัครที่สำนักงาน อ.เมืองกาญจนบุรี" class="w-full p-2.5 border border-slate-200 rounded-xl bg-white focus:ring-2 focus:ring-emerald-500"></textarea>
+                    </div>
+                </div>
+
+                <!-- Salary Range & Negotiable -->
+                <div class="p-4 bg-slate-50 rounded-xl border border-slate-100 space-y-3">
+                    <label class="block font-semibold text-slate-700">ช่วงเงินเดือน (Salary Range)</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <span class="text-xs text-slate-500 block mb-1">เงินเดือนขั้นต่ำ (บาท)</span>
+                            <input type="number" id="form-salary-min" placeholder="20000" class="w-full p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 bg-white">
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-500 block mb-1">เงินเดือนสูงสุด (บาท)</span>
+                            <input type="number" id="form-salary-max" placeholder="35000" class="w-full p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 bg-white">
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="checkbox" id="form-salary-negotiable" class="w-4 h-4 text-emerald-600 rounded">
+                        <label for="form-salary-negotiable" class="text-xs text-slate-600 font-medium">ตามตกลง / โครงสร้างบริษัท</label>
+                    </div>
+                </div>
+
+                <!-- Status & Deadline -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block font-medium text-slate-700 mb-1">สถานะประกาศ (Status) *</label>
+                        <select id="form-status" required class="w-full p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 bg-white font-semibold">
+                            <option value="active" class="text-emerald-600">🟢 Active (เปิดรับสมัครทันที)</option>
+                            <option value="draft" class="text-amber-600">🟡 Draft (ฉบับร่าง)</option>
+                            <option value="closed" class="text-slate-500">🔴 Closed (ปิดรับสมัครแล้ว)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-medium text-slate-700 mb-1">วันหมดเขตรับสมัคร (Deadline) *</label>
+                        <input type="date" id="form-deadline" required class="w-full p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500">
+                        <span class="text-[11px] text-slate-400 mt-1 block">* กำหนดมาตรฐานให้อัตโนมัติ 1 เดือนนับจากวันนี้</span>
+                    </div>
+                </div>
+
+                <!-- Job Description -->
+                <div>
+                    <label class="block font-medium text-slate-700 mb-1">รายละเอียดงาน (Job Description) *</label>
+                    <textarea id="form-description" rows="3" required placeholder="หน้าที่ความรับผิดชอบหลัก..." class="w-full p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500"></textarea>
+                </div>
+
+                <!-- Qualifications -->
+                <div>
+                    <label class="block font-medium text-slate-700 mb-1">คุณสมบัติผู้สมัคร (Qualifications) *</label>
+                    <textarea id="form-qualifications" rows="3" required placeholder="วุฒิการศึกษา, ประสบการณ์, ทักษะ..." class="w-full p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500"></textarea>
+                </div>
+
+                <!-- Benefits -->
+                <div>
+                    <label class="block font-medium text-slate-700 mb-1">สวัสดิการ (Benefits)</label>
+                    <textarea id="form-benefits" rows="2" placeholder="ที่พักฟรี, อาหารฟรี, โบนัส, วันหยุด..." class="w-full p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500"></textarea>
+                </div>
+
+                <!-- Submit Buttons -->
+                <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+                    <button type="button" id="btn-cancel-form" class="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium hover:bg-slate-100 transition">ยกเลิก</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-md shadow-emerald-500/20 transition">บันทึกข้อมูลประกาศ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin App Script -->
+    <script src="app.js"></script>
+</body>
+</html>

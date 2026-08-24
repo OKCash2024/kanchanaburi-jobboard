@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobBoard กาญจนบุรี - ศูนย์รวมประกาศรับสมัครงานจังหวัดกาญจนบุรี</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Prompt', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header Navigation -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-white font-bold text-xl shadow-md shadow-emerald-500/20">
+                    🏞️
+                </div>
+                <div>
+                    <a href="index.html" class="text-xl font-bold text-slate-900 hover:text-emerald-600 transition">JobBoard กาญจนบุรี</a>
+                    <span class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-semibold ml-2">จ.กาญจนบุรี</span>
+                </div>
+            </div>
+
+            <nav class="flex items-center space-x-4">
+                <a href="index.html" class="text-slate-700 hover:text-emerald-600 font-medium px-3 py-2 rounded-lg text-sm transition bg-slate-100">หน้าแรกหางาน</a>
+                <a href="admin.html" class="bg-slate-900 hover:bg-slate-800 text-white font-medium px-4 py-2 rounded-lg text-sm shadow-md transition flex items-center gap-2">
+                    <span>🔒</span> เข้าสู่ระบบหลังบ้าน (HR)
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Search Section tailored for Kanchanaburi -->
+    <section class="bg-gradient-to-r from-emerald-800 via-teal-700 to-emerald-900 text-white py-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-5xl mx-auto text-center">
+            <div class="inline-flex items-center gap-2 bg-emerald-900/60 border border-emerald-400/30 px-3 py-1 rounded-full text-xs font-semibold mb-4 text-emerald-200">
+                <span>📍</span> ศูนย์รวมตำแหน่งงานอัปเดตในจังหวัดกาญจนบุรี
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-bold tracking-tight mb-3">ค้นหาตำแหน่งงานในจังหวัดกาญจนบุรี</h1>
+            <p class="text-emerald-100 text-sm sm:text-base mb-8 max-w-2xl mx-auto">อัปเดตงานใหม่จากโรงแรม รีสอร์ท โรงงาน บริษัท และร้านค้าในทุกอำเภอของ จ.กาญจนบุรี</p>
+            
+            <!-- Search Bar Form -->
+            <div class="bg-white p-3 rounded-2xl shadow-xl max-w-4xl mx-auto text-slate-800">
+                <form id="search-form" class="grid grid-cols-1 md:grid-cols-12 gap-2">
+                    <div class="md:col-span-5 relative">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">🔍</span>
+                        <input type="text" id="search-keyword" placeholder="ชื่องาน, ตำแหน่ง, หรือชื่อบริษัท..." class="w-full pl-10 pr-3 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+                    </div>
+                    <div class="md:col-span-4 relative">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">📍</span>
+                        <select id="search-district" class="w-full pl-10 pr-3 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm bg-white">
+                            <option value="">ทุกอำเภอในกาญจนบุรี</option>
+                            <option value="เมืองกาญจนบุรี">อ.เมืองกาญจนบุรี</option>
+                            <option value="ท่าม่วง">อ.ท่าม่วง</option>
+                            <option value="ท่ามะกา">อ.ท่ามะกา</option>
+                            <option value="พนมทวน">อ.พนมทวน</option>
+                            <option value="ทองผาภูมิ">อ.ทองผาภูมิ</option>
+                            <option value="ไทรโยค">อ.ไทรโยค</option>
+                            <option value="บ่อพลอย">อ.บ่อพลอย</option>
+                            <option value="เลาขวัญ">อ.เลาขวัญ</option>
+                            <option value="สังขละบุรี">อ.สังขละบุรี</option>
+                            <option value="ศรีสวัสดิ์">อ.ศรีสวัสดิ์</option>
+                            <option value="ด่านมะขามเตี้ย">อ.ด่านมะขามเตี้ย</option>
+                            <option value="ห้วยกระเจา">อ.ห้วยกระเจา</option>
+                            <option value="หนองปรือ">อ.หนองปรือ</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-3">
+                        <button type="submit" class="w-full h-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-6 rounded-xl shadow-md transition text-sm flex items-center justify-center gap-2">
+                            <span>ค้นหางาน</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content: Sidebar Filter & Job List -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Sidebar Filter -->
+            <aside class="lg:col-span-3 space-y-6">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm sticky top-24">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
+                        <h2 class="font-bold text-slate-900 text-lg flex items-center gap-2">
+                            <span>⚡</span> ตัวกรองหางาน
+                        </h2>
+                        <button id="btn-reset-filters" class="text-xs text-emerald-600 hover:underline font-medium">ล้างตัวกรอง</button>
+                    </div>
+
+                    <!-- Category Filter -->
+                    <div class="mb-5">
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-2">หมวดหมู่งาน</label>
+                        <select id="filter-category" class="w-full p-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-emerald-500 bg-slate-50">
+                            <option value="">ทุกหมวดหมู่</option>
+                        </select>
+                    </div>
+
+                    <!-- Job Type Filter -->
+                    <div class="mb-5">
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-2">รูปแบบการทำงาน</label>
+                        <select id="filter-job-type" class="w-full p-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-emerald-500 bg-slate-50">
+                            <option value="">ทั้งหมด</option>
+                            <option value="full_time">เต็มเวลา (Full-time)</option>
+                            <option value="part_time">พาร์ตไทม์ (Part-time)</option>
+                            <option value="contract">สัญญาจ้าง (Contract)</option>
+                            <option value="internship">ฝึกงาน (Internship)</option>
+                        </select>
+                    </div>
+
+                    <!-- Workplace Type Filter -->
+                    <div class="mb-5">
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-2">สถานที่ทำงาน</label>
+                        <select id="filter-workplace" class="w-full p-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-emerald-500 bg-slate-50">
+                            <option value="">ทั้งหมด</option>
+                            <option value="on_site">เข้าทำงาน ณ สถานที่ (On-site)</option>
+                            <option value="hybrid">ผสมผสาน (Hybrid)</option>
+                            <option value="remote">ทำงานจากบ้าน (Remote)</option>
+                        </select>
+                    </div>
+
+                    <!-- Min Salary Filter -->
+                    <div class="mb-2">
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-2">เงินเดือนขั้นต่ำ (บาท)</label>
+                        <input type="number" id="filter-min-salary" placeholder="เช่น 20000" step="2000" class="w-full p-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-emerald-500 bg-slate-50">
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Job List Container -->
+            <section class="lg:col-span-9 space-y-4">
+                <div class="flex items-center justify-between bg-white p-4 rounded-xl border border-slate-200 shadow-sm mb-4">
+                    <p class="text-sm font-medium text-slate-600">
+                        ตำแหน่งงานในกาญจนบุรีทั้งหมด <span id="jobs-count" class="font-bold text-emerald-600">0</span> ตำแหน่ง
+                    </p>
+                    <span class="text-xs bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full border border-emerald-200 font-medium">
+                        🟢 สถานะ: กำลังเปิดรับสมัคร (Active)
+                    </span>
+                </div>
+
+                <!-- Job Cards Wrapper -->
+                <div id="job-cards-container" class="space-y-4">
+                    <div class="p-8 text-center bg-white rounded-2xl border border-slate-200 text-slate-400">
+                        กำลังโหลดข้อมูลตำแหน่งงาน...
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Modal Detail View (with Detailed Company Contact Info) -->
+    <div id="job-detail-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="p-6 border-b border-slate-100 flex items-start justify-between bg-slate-50">
+                <div class="flex items-center space-x-4">
+                    <img id="modal-company-logo" src="" alt="Logo" class="w-14 h-14 rounded-xl object-contain bg-white p-2 border border-slate-200 shadow-sm">
+                    <div>
+                        <h2 id="modal-title" class="text-xl font-bold text-slate-900">ชื่องาน</h2>
+                        <p id="modal-company" class="text-sm text-slate-600 font-medium">ชื่อบริษัท</p>
+                    </div>
+                </div>
+                <button id="btn-close-modal" class="text-slate-400 hover:text-slate-600 text-2xl font-bold p-1">✕</button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-6 text-slate-700 text-sm leading-relaxed">
+                <!-- Badges Row -->
+                <div id="modal-badges" class="flex flex-wrap gap-2"></div>
+
+                <!-- Info Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 bg-emerald-50/60 rounded-xl border border-emerald-100">
+                    <div>
+                        <span class="text-xs text-slate-500 block">เงินเดือน</span>
+                        <span id="modal-salary" class="font-bold text-emerald-700 text-base">ตามตกลง</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-500 block">สถานที่ทำงาน</span>
+                        <span id="modal-location" class="font-medium text-slate-800">จ.กาญจนบุรี</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-500 block">วันหมดเขตรับสมัคร</span>
+                        <span id="modal-deadline" class="font-medium text-amber-700">30 ก.ย. 2026</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-500 block">ผู้เข้าชม</span>
+                        <span id="modal-views" class="font-medium text-slate-800">0 ครั้ง</span>
+                    </div>
+                </div>
+
+                <!-- Company Contact Info Section (ส่วนแสดงข้อมูลติดต่อบริษัทตามที่ผู้ใช้ร้องขอ) -->
+                <div class="p-5 bg-slate-900 text-white rounded-2xl space-y-3 shadow-md">
+                    <h3 class="text-base font-bold text-emerald-400 flex items-center gap-2 border-b border-slate-800 pb-2">
+                        <span>📞</span> ข้อมูลติดต่อบริษัท & ช่องทางการสมัครงาน
+                    </h3>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                        <div>
+                            <span class="text-xs text-slate-400 block">👤 ผู้ติดต่อ / HR:</span>
+                            <span id="modal-contact-name" class="font-semibold text-slate-100">-</span>
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-400 block">📞 เบอร์โทรศัพท์ติดต่อ:</span>
+                            <a id="modal-contact-phone" href="#" class="font-bold text-emerald-300 hover:underline text-base">-</a>
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-400 block">✉️ อีเมลสำหรับส่ง Resume:</span>
+                            <a id="modal-contact-email" href="#" class="font-semibold text-blue-300 hover:underline">-</a>
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-400 block">💬 Line ID / ติดต่อออนไลน์:</span>
+                            <span id="modal-contact-line" class="font-semibold text-emerald-300">-</span>
+                        </div>
+                    </div>
+
+                    <div id="modal-how-to-apply-wrapper" class="pt-2 border-t border-slate-800">
+                        <span class="text-xs text-slate-400 block mb-1">📋 คำแนะนำ/วิธีการสมัครงาน:</span>
+                        <p id="modal-how-to-apply" class="text-xs text-slate-200 whitespace-pre-line leading-relaxed"></p>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div>
+                    <h3 class="text-base font-bold text-slate-900 mb-2 border-l-4 border-emerald-600 pl-3">รายละเอียดงาน (Job Description)</h3>
+                    <p id="modal-description" class="whitespace-pre-line text-slate-600"></p>
+                </div>
+
+                <!-- Qualifications -->
+                <div>
+                    <h3 class="text-base font-bold text-slate-900 mb-2 border-l-4 border-emerald-600 pl-3">คุณสมบัติผู้สมัคร (Qualifications)</h3>
+                    <p id="modal-qualifications" class="whitespace-pre-line text-slate-600"></p>
+                </div>
+
+                <!-- Benefits -->
+                <div id="modal-benefits-wrapper">
+                    <h3 class="text-base font-bold text-slate-900 mb-2 border-l-4 border-teal-600 pl-3">สวัสดิการบริษัท (Benefits)</h3>
+                    <p id="modal-benefits" class="whitespace-pre-line text-slate-600"></p>
+                </div>
+            </div>
+
+            <!-- Footer Action -->
+            <div class="p-4 border-t border-slate-100 bg-slate-50 flex items-center justify-between">
+                <span class="text-xs text-slate-400">วันที่โพสต์: <span id="modal-created-at">2026-08-24</span></span>
+                <button onclick="document.getElementById('job-detail-modal').classList.add('hidden')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold px-5 py-2 rounded-xl text-sm transition">
+                    ปิดหน้าต่าง
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-12 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4">
+            JobBoard กาญจนบุรี &copy; 2026 - ระบบบอร์ดประชาสัมพันธ์ตำแหน่งงานจังหวัดกาญจนบุรี
+        </div>
+    </footer>
+
+    <!-- App Script -->
+    <script src="app.js"></script>
+</body>
+</html>
